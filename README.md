@@ -45,7 +45,8 @@ scanned container in the application.
 ## Requirements
 
 - Argo CD 2.10 or newer. The resource tab works from 2.6, and the status panel
-  needs 2.10. Development targets Argo CD 3.5.
+  needs 2.10. Tested with Argo CD 3.6, including the React 19 UI that 3.5
+  introduced.
 - trivy-operator running in every cluster whose workloads you want to see.
 - `aquasecurity.github.io` resources must **not** be listed in Argo CD's
   `resource.exclusions`. The extension finds reports in the application's
@@ -60,7 +61,7 @@ runs as an init container that downloads the release, verifies the checksum
 and puts the file in place.
 
 Pick a version from the [releases page](https://github.com/trappiz/argocd-ui-trivy-extension/releases).
-The examples below use `v0.1.3`.
+The examples below use `v0.1.4`.
 
 ### Helm
 
@@ -74,9 +75,9 @@ server:
       - name: extension-trivy
         env:
           - name: EXTENSION_URL
-            value: https://github.com/trappiz/argocd-ui-trivy-extension/releases/download/v0.1.3/extension-trivy.tar
+            value: https://github.com/trappiz/argocd-ui-trivy-extension/releases/download/v0.1.4/extension-trivy.tar
           - name: EXTENSION_CHECKSUM_URL
-            value: https://github.com/trappiz/argocd-ui-trivy-extension/releases/download/v0.1.3/extension-trivy_checksums.txt
+            value: https://github.com/trappiz/argocd-ui-trivy-extension/releases/download/v0.1.4/extension-trivy_checksums.txt
 ```
 
 ### Kustomize
@@ -97,9 +98,9 @@ spec:
           image: quay.io/argoprojlabs/argocd-extension-installer:v1.1.0
           env:
             - name: EXTENSION_URL
-              value: https://github.com/trappiz/argocd-ui-trivy-extension/releases/download/v0.1.3/extension-trivy.tar
+              value: https://github.com/trappiz/argocd-ui-trivy-extension/releases/download/v0.1.4/extension-trivy.tar
             - name: EXTENSION_CHECKSUM_URL
-              value: https://github.com/trappiz/argocd-ui-trivy-extension/releases/download/v0.1.3/extension-trivy_checksums.txt
+              value: https://github.com/trappiz/argocd-ui-trivy-extension/releases/download/v0.1.4/extension-trivy_checksums.txt
           volumeMounts:
             - name: extensions
               mountPath: /tmp/extensions/
@@ -155,6 +156,12 @@ The extension needs nothing beyond what the user already has. Anyone who can
 open an application can read the reports inside it. Users who can't get
 the application see an "Access denied" message instead of data.
 
+If you use [impersonation](https://argo-cd.readthedocs.io/en/stable/operator-manual/app-sync-using-impersonation/),
+Argo CD 3.5 and later read resources with the project's destination service
+account. That account then needs `get` on `vulnerabilityreports`,
+`configauditreports` and `exposedsecretreports` in the `aquasecurity.github.io`
+group.
+
 ## Development
 
 You need Node.js 20 or newer (`.nvmrc` pins the version CI uses).
@@ -169,8 +176,9 @@ npm run typecheck
 npm run package    # builds dist/extension-trivy.tar
 ```
 
-The preview in `dev/` provides a stand-in for Argo CD's `extensionsAPI` and
-answers API calls from fixtures, so you can work on the UI without a cluster.
+The preview in `dev/` provides a stand-in for Argo CD's `extensionsAPI`, puts
+React 19 on `window` the way the Argo CD UI does, and answers API calls from
+fixtures, so you can work on the UI without a cluster.
 Add `?dark` or `?flyout` to the URL to open it in those states.
 
 To try a local build against a real Argo CD, copy

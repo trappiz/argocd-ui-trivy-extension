@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ExposedSecretReport, containerName, countBySeverity, imageRef, severityRank } from "../reports";
+import { ExposedSecretReport, containerName, countBySeverity, imageRef, severityRank, uniqueKeys } from "../reports";
 import { Message, SeverityBadge, SeverityFilter } from "./common";
 
 export const Secrets = ({ reports }: { reports: ExposedSecretReport[] }) => {
@@ -11,6 +11,11 @@ export const Secrets = ({ reports }: { reports: ExposedSecretReport[] }) => {
     [reports],
   );
   const counts = countBySeverity(rows.map((r) => r.secret));
+  const keys = uniqueKeys(
+    rows.map(
+      ({ secret, report }) => `${report.metadata.name}|${secret.ruleID}|${secret.target ?? ""}|${secret.match ?? ""}`,
+    ),
+  );
 
   return (
     <div>
@@ -30,8 +35,8 @@ export const Secrets = ({ reports }: { reports: ExposedSecretReport[] }) => {
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ secret, report }) => (
-                <tr key={`${report.metadata.name}|${secret.ruleID}|${secret.target ?? ""}|${secret.match ?? ""}`}>
+              {rows.map(({ secret, report }, i) => (
+                <tr key={keys[i]}>
                   <td>
                     <SeverityBadge severity={secret.severity} />
                   </td>

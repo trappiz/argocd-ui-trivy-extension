@@ -11,13 +11,6 @@ updates:
       dev-dependencies:
         dependency-type: development
     ignore:
-      # The preview harness needs React 18's UMD builds.
-      - dependency-name: react
-        update-types: ["version-update:semver-major"]
-      - dependency-name: react-dom
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@types/react"
-        update-types: ["version-update:semver-major"]
       # typescript-eslint does not support the TypeScript 7 native compiler yet.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]

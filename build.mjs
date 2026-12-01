@@ -1,16 +1,20 @@
 import * as esbuild from "esbuild";
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 const serve = process.argv.includes("--serve");
 
 // Argo CD exposes its own React instance on window; the extension must use it
-// instead of bundling a second copy.
+// instead of bundling a second copy. Argo CD 3.5+ (React 19) also exposes the
+// JSX runtime, which a bundled copy would crash against.
 const argoGlobals = {
   name: "argocd-globals",
   setup(build) {
-    const globals = { react: "React", "react-dom": "ReactDOM" };
-    build.onResolve({ filter: /^react(-dom)?$/ }, (args) => ({ path: args.path, namespace: "argocd-global" }));
+    const globals = { react: "React", "react-dom": "ReactDOM", "react/jsx-runtime": "ReactJSXRuntime" };
+    build.onResolve({ filter: /^(react|react-dom|react\/jsx-runtime)$/ }, (args) => ({
+      path: args.path,
+      namespace: "argocd-global",
+    }));
     build.onLoad({ filter: /.*/, namespace: "argocd-global" }, (args) => ({
       contents: `module.exports = window.${globals[args.path]};`,
       loader: "js",
@@ -29,9 +33,16 @@ const common = {
 };
 
 if (serve) {
-  mkdirSync("dev/vendor", { recursive: true });
-  copyFileSync("node_modules/react/umd/react.development.js", "dev/vendor/react.js");
-  copyFileSync("node_modules/react-dom/umd/react-dom.development.js", "dev/vendor/react-dom.js");
+  // Stands in for the Argo CD UI, which puts React on window before loading extensions.
+  const vendor = await esbuild.context({
+    bundle: true,
+    format: "iife",
+    entryPoints: { vendor: "dev/vendor.ts" },
+    outdir: "dev/out",
+    define: { "process.env.NODE_ENV": '"development"' },
+    logLevel: "info",
+  });
+  await vendor.watch();
 
   const ctx = await esbuild.context({
     ...common,

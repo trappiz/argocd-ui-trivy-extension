@@ -60,8 +60,8 @@ export const ConfigAudit = ({ reports }: { reports: ConfigAuditReport[] }) => {
               </div>
               {!check.success && (
                 <div className="tv-check__body">
-                  {check.messages?.map((m) => (
-                    <div key={m}>{m}</div>
+                  {uniqueKeys(check.messages ?? []).map((key, j) => (
+                    <div key={key}>{check.messages?.[j]}</div>
                   ))}
                   {check.remediation && (
                     <div className="tv-subtle">

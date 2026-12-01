@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-01
+
+### Changed
+
+- The build maps `react/jsx-runtime` to Argo CD's `window.ReactJSXRuntime`, as
+  Argo CD 3.5+ requires of extensions. The current bundle does not use the JSX
+  runtime, so this only guards future changes.
+- The local preview runs on React 19, matching the Argo CD 3.5+ UI.
+- Development dependencies updated.
+
+### Fixed
+
+- A report that trivy-operator deletes while rescanning no longer turns the
+  Security tab, status panel or flyout into an error; it is skipped until the
+  new report appears.
+- Duplicate messages in a misconfiguration check, or duplicate secret matches,
+  no longer produce duplicate React keys.
+
+### Documentation
+
+- Note the RBAC the destination service account needs when Argo CD
+  impersonation is enabled.
+
 ## [0.1.3] - 2026-11-04
 
 ### Security
@@ -85,7 +108,8 @@ First release.
   ShellCheck. Actions are pinned to full commit SHAs and run with job-scoped,
   least-privilege permissions.
 
-[Unreleased]: https://github.com/trappiz/argocd-ui-trivy-extension/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/trappiz/argocd-ui-trivy-extension/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/trappiz/argocd-ui-trivy-extension/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/trappiz/argocd-ui-trivy-extension/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/trappiz/argocd-ui-trivy-extension/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/trappiz/argocd-ui-trivy-extension/compare/v0.1.0...v0.1.1

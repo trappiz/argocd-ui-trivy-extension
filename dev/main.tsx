@@ -97,9 +97,7 @@ const Harness = () => {
 };
 
 window.addEventListener("load", () => {
-  const ReactDOM = (
-    window as unknown as { ReactDOM: { createRoot(el: Element): { render(node: React.ReactNode): void } } }
-  ).ReactDOM;
+  const { createRoot } = (window as unknown as { ReactDOMClient: typeof import("react-dom/client") }).ReactDOMClient;
   const root = document.getElementById("root");
-  if (root) ReactDOM.createRoot(root).render(<Harness />);
+  if (root) createRoot(root).render(<Harness />);
 });

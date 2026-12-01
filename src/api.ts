@@ -77,21 +77,30 @@ export interface Fetched<T> {
   manifest: T;
 }
 
-/** Fetches manifests with a small concurrency limit to avoid flooding argocd-server. Order is preserved. */
+/**
+ * Fetches manifests with a small concurrency limit to avoid flooding argocd-server. Order is preserved.
+ * trivy-operator deletes and recreates reports when it rescans, so a report that is gone by the time
+ * we ask for it is skipped rather than failing the whole view.
+ */
 export async function getManifests<T>(
   app: Application,
   nodes: readonly ResourceNode[],
   parse: (raw: unknown) => T,
   limit = 6,
 ): Promise<Fetched<T>[]> {
-  const results: Fetched<T>[] = [];
+  const results: (Fetched<T> | undefined)[] = [];
   let next = 0;
   const worker = async () => {
     for (let i = next++; i < nodes.length; i = next++) {
       const node = nodes[i];
-      if (node) results[i] = { node, manifest: parse(await getManifest(app, node)) };
+      if (!node) continue;
+      try {
+        results[i] = { node, manifest: parse(await getManifest(app, node)) };
+      } catch (error) {
+        if (!(error instanceof ApiError && error.status === 404)) throw error;
+      }
     }
   };
   await Promise.all(Array.from({ length: Math.min(limit, nodes.length) }, worker));
-  return results;
+  return results.filter((r): r is Fetched<T> => r !== undefined);
 }
